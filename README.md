@@ -47,7 +47,7 @@ print(result.text)
 ```
 
 Input audio must be mono 16 kHz `Float` PCM. This release supports macOS 13+
-on Apple Silicon and Intel.
+on Apple Silicon and Intel, and iOS 16+ on devices and the simulator.
 
 ## Version
 

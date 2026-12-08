@@ -6,6 +6,7 @@ let package = Package(
     name: "transcribe-cpp-swift",
     platforms: [
         .macOS(.v13),
+        .iOS(.v16),
     ],
     products: [
         .library(name: "TranscribeCpp", targets: ["TranscribeCpp"]),
