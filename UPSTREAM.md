@@ -15,4 +15,4 @@ This package mirrors the official Swift bindings from
 
 The Swift sources, tests, and license files are copied unchanged. The package
 manifest replaces the local binary path with the upstream release asset,
-limits platforms to macOS, and omits upstream examples.
+keeps upstream's macOS 13 and iOS 16 platforms, and omits upstream examples.
