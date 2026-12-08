@@ -46,9 +46,9 @@ enum Fixtures {
         return FileManager.default.fileExists(atPath: path) ? path : nil
     }
 
-    // Extra family-extension canaries — not in the CI fetch-canary set, so these
-    // gate on their own env var / in-repo GGUF and XCTSkip when absent (they run
-    // locally where the GGUFs exist; CI skips them).
+    // Feature-specific canaries use an env override or in-repo GGUF and skip
+    // when absent. CI exports the lightweight shared canaries; heavyweight
+    // models such as Voxtral remain local-only.
     private static func familyModel(_ envKey: String, _ relativePath: String) -> String? {
         if let override = env(envKey) { return override }
         let path = repoRoot().appendingPathComponent(relativePath).path
@@ -72,6 +72,90 @@ enum Fixtures {
         familyModel(
             "TRANSCRIBE_SMOKE_VOXTRAL_MODEL",
             "models/Voxtral-Mini-4B-Realtime-2602/Voxtral-Mini-4B-Realtime-2602-Q4_K_M.gguf")
+    }
+    /// Canary model whose generic PNC run parameter changes the prompt.
+    static func pncModelPath() -> String? {
+        familyModel(
+            "TRANSCRIBE_SMOKE_PNC_MODEL",
+            "models/canary-180m-flash/canary-180m-flash-Q8_0.gguf")
+    }
+    /// SenseVoice model whose generic ITN parameter changes text normalization.
+    static func itnModelPath() -> String? {
+        familyModel(
+            "TRANSCRIBE_SMOKE_ITN_MODEL",
+            "models/SenseVoiceSmall/SenseVoiceSmall-Q8_0.gguf")
+    }
+    /// Cohere Transcribe 2 model whose generic transcript-style parameter
+    /// selects the verbatim or clean prompt.
+    static func styleModelPath() -> String? {
+        familyModel(
+            "TRANSCRIBE_SMOKE_STYLE_MODEL",
+            "models/cohere-transcribe-2.0-nano/cohere-transcribe-2.0-nano-BF16.gguf")
+    }
+
+    /// Sortformer (DIARIZE only) + its in-repo two-speaker sample.
+    static func sortformerModelAndAudio() throws -> (model: String, pcm: [Float]) {
+        guard let model = familyModel(
+            "TRANSCRIBE_SMOKE_SORTFORMER_MODEL",
+            "models/diar_streaming_sortformer_4spk-v2.1/diar_streaming_sortformer_4spk-v2.1-F32.gguf")
+        else { throw XCTSkip("no Sortformer model (set TRANSCRIBE_SMOKE_SORTFORMER_MODEL)") }
+        let audio = repoRoot().appendingPathComponent("samples/sortformer-2spk-mix.wav").path
+        return (model, try loadWav(audio))
+    }
+
+    /// VoxLingua107 ECAPA-TDNN (LANGID only), or `XCTSkip` when absent.
+    static func langIdModelPath() throws -> String {
+        guard let model = familyModel(
+            "TRANSCRIBE_SMOKE_LANGID_MODEL",
+            "models/lang-id-voxlingua107-ecapa/lang-id-voxlingua107-ecapa-Q8_0.gguf")
+        else { throw XCTSkip("no language ID model (set TRANSCRIBE_SMOKE_LANGID_MODEL)") }
+        return model
+    }
+
+    /// The toy ecapa_tdnn GGUF the C++ build generates under tests/fixtures/,
+    /// or `XCTSkip` before the C++ test fixtures have been built.
+    static func langIdToyModelPath() throws -> String {
+        let path = repoRoot().appendingPathComponent("tests/fixtures/arch_ecapa_tdnn_minimal.gguf").path
+        guard FileManager.default.fileExists(atPath: path) else {
+            throw XCTSkip("no toy ecapa_tdnn fixture (build the C++ `fixtures` target)")
+        }
+        return path
+    }
+
+    /// The toy silero_vad GGUF the C++ build generates under tests/fixtures/,
+    /// or `XCTSkip` before the C++ test fixtures have been built.
+    static func vadToyModelPath() throws -> String {
+        let path = repoRoot().appendingPathComponent("tests/fixtures/arch_silero_vad.gguf").path
+        guard FileManager.default.fileExists(atPath: path) else {
+            throw XCTSkip("no toy silero_vad fixture (build the C++ `fixtures` target)")
+        }
+        return path
+    }
+
+    /// A toy GGUF under tests/fixtures/ (`arch_smart_turn.gguf`, `arch_sava.gguf`),
+    /// or `XCTSkip` before the C++ test fixtures have been built.
+    static func toyModelPath(_ name: String) throws -> String {
+        let path = repoRoot().appendingPathComponent("tests/fixtures/\(name)").path
+        guard FileManager.default.fileExists(atPath: path) else {
+            throw XCTSkip(
+                "no toy fixture \(name) (run `uv run tests/fixtures/make_gguf_fixtures.py`)")
+        }
+        return path
+    }
+
+    /// Smart Turn v3.2 (TURN, clip only), or `XCTSkip` when absent.
+    static func smartTurnModelPath() throws -> String {
+        guard let model = familyModel(
+            "TRANSCRIBE_SMOKE_SMART_TURN_MODEL", "models/smart-turn-v3.2/smart-turn-v3.2-Q8_0.gguf")
+        else { throw XCTSkip("no Smart Turn model (set TRANSCRIBE_SMOKE_SMART_TURN_MODEL)") }
+        return model
+    }
+
+    /// SAVA (VAD + TURN, streaming), or `XCTSkip` when absent.
+    static func savaModelPath() throws -> String {
+        guard let model = familyModel("TRANSCRIBE_SMOKE_SAVA_MODEL", "models/sava/sava-Q8_0.gguf")
+        else { throw XCTSkip("no SAVA model (set TRANSCRIBE_SMOKE_SAVA_MODEL)") }
+        return model
     }
 
     /// The model path + decoded PCM, or `XCTSkip` when either is absent.

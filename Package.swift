@@ -13,8 +13,8 @@ let package = Package(
     targets: [
         .binaryTarget(
             name: "CTranscribe",
-            url: "https://github.com/Beingpax/Transcribe-cpp-swift/releases/download/0.2.0-dev.856d7c1/TranscribeCpp.xcframework.zip",
-            checksum: "0852780af34c0d36aebc5379360ba323935c0ad1fa90bebaa1cca44f9c61e615"
+            url: "https://github.com/handy-computer/transcribe.cpp/releases/download/v0.6.0/TranscribeCpp.xcframework.zip",
+            checksum: "f28118bb9223a5165319fff039af5ba0c8d645b55840ea9644c7d9ca88363ccd"
         ),
         .target(
             name: "TranscribeCpp",

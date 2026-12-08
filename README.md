@@ -16,7 +16,7 @@ Add this package in Xcode:
 https://github.com/Beingpax/Transcribe-cpp-swift.git
 ```
 
-Select the exact version `0.2.0-dev.856d7c1` and add the `TranscribeCpp`
+Select the exact version `0.6.0` (or the matching commit) and add the `TranscribeCpp`
 product to your target.
 
 Or add it to `Package.swift`:
@@ -24,7 +24,7 @@ Or add it to `Package.swift`:
 ```swift
 .package(
     url: "https://github.com/Beingpax/Transcribe-cpp-swift.git",
-    exact: "0.2.0-dev.856d7c1"
+    exact: "0.6.0"
 )
 ```
 
@@ -51,9 +51,9 @@ on Apple Silicon and Intel.
 
 ## Version
 
-- Package: `0.2.0-dev.856d7c1`
-- Native runtime: `0.2.0`
-- Upstream commit: `856d7c10a1a864b900e066b7c9801edf373f5148`
+- Package: `0.6.0`
+- Native runtime: `0.6.0`
+- Upstream commit: `fcdf11ce393741db1bf7a84c9d3b6d74c6684866`
 
 See [UPSTREAM.md](UPSTREAM.md) for provenance. This is an unofficial package
 and can be replaced when transcribe.cpp publishes its official Swift package.
